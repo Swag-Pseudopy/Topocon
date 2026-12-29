@@ -28,7 +28,10 @@ TopoCon bridges this gap by:
 3. Embedding these features into a unified Persistence Matrix.
 
 
-4. Solving a strongly convex optimization problem using an ADMM-based solver, weighted by a Gaussian kernel similarity matrix to preserve local topological consistency.
+4. Solving a strongly convex optimization problem over the edges of the $k$-NN graph with an ADMM solver, weighted by a Gaussian kernel on the persistence features.
+
+
+5. Reading the clusters off as the connected components of the $k$-NN edges whose centroids lie within $\tau$ of each other. The number of clusters is not an input.
 
 
 
@@ -40,20 +43,22 @@ Below is the conceptual framework of TopoCon, illustrating the progression from 
 **The TopoCon Objective Function:**
 
 
-$$ \min_{U \in \mathbb{R}^{M \times n}} \left[ \frac{1}{2}\|P - U\|_F^2 + \nu \sum_{i<j} w_{ij}\|U_i - U_j\|_2 + \frac{\gamma}{2}\|U\|_F^2 \right] $$
+$$ \min_{U \in \mathbb{R}^{n \times M}} \left[ \frac{1}{2}\|P - U\|_F^2 + \nu \sum_{\{i,j\} \in \mathcal{E}_k} w_{ij}\|U_i - U_j\|_2 + \frac{\gamma}{2}\|U\|_F^2 \right] $$
 
 
-*(Where $P$ is the persistence matrix, $w_{ij}$ are Gaussian kernel weights, $\nu$ controls fusion strength, and $\gamma$ is the shrinkage parameter)*.
+*(Where $P$ is the persistence matrix, $\mathcal{E}_k$ is the edge set of the undirected $k$-NN graph, $w_{ij}$ are Gaussian kernel weights, $\nu$ controls fusion strength, and $\gamma$ rescales the centroids by $1/(1+\gamma)$)*.
+
+Row $i$ of $P$ holds the finite $H_0$ lifetimes of the neighborhood of $x_i$ (always $k$ values), followed by its $H_1$ lifetimes. Each block is sorted in non-increasing order and the $H_1$ block is zero-padded.
 
 ## ✨ Key Contributions
 
-* **Global Convergence:** The optimization problem is strictly convex, guaranteeing a unique global minimum free from initialization biases.
+* **Global Convergence:** The optimization problem is strongly convex, guaranteeing a unique global minimum free from initialization biases.
 
 
-* **Topology-Aware Fusion:** Centroids merge smoothly based on multiscale topological similarity rather than just Euclidean proximity.
+* **Topology-Aware Fusion:** Neighboring points with similar persistence features are pulled together more strongly. The total weighted fusion penalty never increases with $\nu$, but the path is not a merge-only hierarchy in general.
 
 
-* **Robustness:** Inherits the Lipschitz stability of persistence diagrams, making it highly resilient to structural Gaussian noise.
+* **Stability:** For small perturbations that leave the $k$-NN neighborhoods unchanged, the change in the centroids is bounded, and the labels do not change under an explicit margin on $\tau$.
 
 
 
@@ -66,13 +71,15 @@ The codebase is organized as follows[cite: 7]:
 ├── README.md
 ├── main_pipeline.py      # Main entry point to execute experiments
 ├── run_all.sh            # Shell script to automate the full pipeline execution
+├── tests/
+│   └── test_topocon.py   # Checks src/topocon.py against the paper
 └── src/
     ├── topocon.py        # Core implementation of Topological Convex Clustering
     ├── bcc.py            # Baseline: Bi-Convex Clustering (BCC)
     ├── rcc.py            # Baseline: Robust Convex Clustering (RCC)
     ├── topokmeans.py     # Baseline: Topological k-Means (TKM)
     ├── data_gen.py       # Generators for complex synthetic manifolds
-    └── utils.py          # Helper functions for metrics, kernels, and graphing
+    └── utils.py          # t-SNE plotting helper
 
 ```
 
@@ -83,7 +90,7 @@ To run the pipeline, ensure you have Python installed along with the required de
 ```bash
 git clone https://github.com/yourusername/Topocon.git
 cd Topocon
-pip install numpy scipy scikit-learn cvxpy ripser matplotlib
+pip install numpy scipy scikit-learn cvxpy ripser matplotlib pandas gudhi tqdm pytest
 
 ```
 
@@ -98,10 +105,22 @@ bash run_all.sh
 
 ```
 
-**Run a specific module via Python:**
+**Run TopoCon on your own data:**
+
+```python
+from src.topocon import TopoCon
+
+model = TopoCon(n_neighbors=7, nu=0.1, gamma=1e-3, tau=1e-4)  # defaults
+labels = model.fit_predict(X)     # X: (n_samples, n_features), scaled as needed
+model.n_clusters_, model.P_, model.U_, model.solver_info_
+```
+
+For the ablations, use `homology="h0"` or `"h1"`, and `weights="uniform"`.
+
+**Check the implementation against the paper:**
 
 ```bash
-python main_pipeline.py --dataset cylinder_torus --method topocon
+python -m pytest tests
 
 ```
 
