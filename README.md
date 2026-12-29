@@ -4,7 +4,7 @@ This repository contains the official Python implementation of **TopoCon: Topolo
 
 TopoCon is a novel clustering framework that seamlessly integrates persistent homology from Topological Data Analysis (TDA) with convex optimization. By embedding multiscale topological features (derived from Vietoris-Rips filtrations) into a topology-aware convex clustering model, TopoCon accurately captures intrinsic manifold structures and non-convex geometries that traditional distance-based algorithms miss.
 
-## 📖 Table of Contents
+## Table of Contents
 * Overview
 * Key Contributions
 * Repository Structure
@@ -13,7 +13,7 @@ TopoCon is a novel clustering framework that seamlessly integrates persistent ho
 * Experimental Results
 * Ablation Studies & Robustness
 
-## 🔬 Overview
+## Overview
 
 Traditional clustering methods (like k-means, Spectral Clustering) often fail to capture complex structures like nested, multiscale, or intertwined configurations. While standard Convex Clustering guarantees global optimality, it operates purely geometrically and ignores higher-order data structures like loops or voids.
 
@@ -50,7 +50,7 @@ $$ \min_{U \in \mathbb{R}^{n \times M}} \left[ \frac{1}{2}\|P - U\|_F^2 + \nu \s
 
 Row $i$ of $P$ holds the finite $H_0$ lifetimes of the neighborhood of $x_i$ (always $k$ values), followed by its $H_1$ lifetimes. Each block is sorted in non-increasing order and the $H_1$ block is zero-padded.
 
-## ✨ Key Contributions
+## Key Contributions
 
 * **Global Convergence:** The optimization problem is strongly convex, guaranteeing a unique global minimum free from initialization biases.
 
@@ -62,7 +62,7 @@ Row $i$ of $P$ holds the finite $H_0$ lifetimes of the neighborhood of $x_i$ (al
 
 
 
-## 📂 Repository Structure
+## Repository Structure
 
 The codebase is organized as follows[cite: 7]:
 
@@ -83,7 +83,7 @@ The codebase is organized as follows[cite: 7]:
 
 ```
 
-## ⚙️ Installation
+## Installation
 
 To run the pipeline, ensure you have Python installed along with the required dependencies. We recommend setting up a virtual environment.
 
@@ -94,7 +94,7 @@ pip install numpy scipy scikit-learn cvxpy ripser matplotlib pandas gudhi tqdm p
 
 ```
 
-## 🚀 Usage
+## Usage
 
 You can run individual experiments or the entire benchmark suite using the provided pipeline scripts.
 
@@ -124,7 +124,7 @@ python -m pytest tests
 
 ```
 
-## 📊 Experimental Results
+## Experimental Results
 
 TopoCon was evaluated against a suite of baseline methods, including KM, DBSCAN, Mean-Shift, Spectral Clustering, CC, BCC, RCC, TKM, ToMATo, and TPCC.
 
